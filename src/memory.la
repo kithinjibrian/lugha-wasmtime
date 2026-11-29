@@ -20,7 +20,7 @@ public enum MemoryError {
     NotAMemory(string),
     /** `(offset, len, size)`: `offset + len` passes the memory's `size` in bytes, or overflows. */
     OutOfBounds(u64, u64, u64),
-}
+} with Eq
 
 /**
  * One linear memory of a running guest. Valid while its store is open; one
@@ -82,7 +82,7 @@ impl Memory {
     fun check(self, offset: u64, len: u64): Result<(), MemoryError> {
         let size = self.size()?;
         match offset.checked_add(len) {
-            Some(end) if end <= size => Ok(()),
+            .Some(end) if end <= size => Ok(()),
             _ => Err(MemoryError.OutOfBounds(offset, len, size)),
         }
     }
@@ -104,8 +104,12 @@ impl Memory {
             return Ok([]);
         }
         // Checked against the size read just now; the base is read after, so
-        // a grown (moved) memory is never copied from its old place.
-        Ok(c_read(raw.wasmtime_memory_data(self.context, ptr self.memory), offset, len))
+        // a grown (moved) memory is never copied from its old place. `check`
+        // proved `offset + len` fits the memory, so it fits a view and an i64.
+        let base = raw.wasmtime_memory_data(self.context, ptr self.memory);
+        let from = offset.saturate<i64>();
+        let to = (offset + len).saturate<i64>();
+        Ok(base.view(offset + len, fun(m: View<u8>): u8[] = m.slice(from, to).to_array()))
     }
 
     /**
@@ -120,11 +124,18 @@ impl Memory {
      *     memory.write(ptr, "hello".to_bytes())?;
      */
     public fun write(self, offset: u64, bytes: u8[]): Result<(), MemoryError> {
-        self.check(offset, bytes.len as u64)?;
+        self.check(offset, bytes.len.saturate<u64>())?;
         if bytes.len == 0 {
             return Ok(());
         }
-        c_write(raw.wasmtime_memory_data(self.context, ptr self.memory), offset, bytes);
+        // As in `read`: checked just now, so the view stays inside the memory.
+        let base = raw.wasmtime_memory_data(self.context, ptr self.memory);
+        let end = offset + bytes.len.saturate<u64>();
+        let from = offset.saturate<i64>();
+        let to = end.saturate<i64>();
+        base.view(end, fun(m: MutView<u8>) {
+            m.slice(from, to).copy_from(bytes);
+        });
         Ok(())
     }
 }

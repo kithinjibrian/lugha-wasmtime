@@ -123,7 +123,7 @@ lughac check examples/hello.la      # lex, parse, type-check
 lughac build examples/hello.la      # compile and link (needs libwasmtime)
 lughac test test/                   # every @test
 lughac fmt --check src examples test
-lughac spec                         # the Lugha reference: check it before assuming a feature exists
+lughac skill [page]                 # the Lugha reference (`--list`, `--search`): check it before assuming a feature exists
 ```
 
 A task is done only when `fmt --check` is clean, `lughac test test/` passes and every example builds.
@@ -134,7 +134,7 @@ A task is done only when `fmt --check` is clean, `lughac test test/` passes and 
 
 ## STACK
 
-- **Lugha** via `lughac` 0.1.0. Use only what `lughac spec` documents.
+- **Lugha v18** via `lughac` 0.18.25. Use only what `lughac skill` and `../lugha/docs/specs/Language v18 Specification.md` document.
 - **wasmtime C API v49.0.3**, pinned in `docs/WASMTIME_VERSION`, installed by the user in `/usr/local`, linked with `[link] libs = ["wasmtime"]` (MEMORY.md decision 3).
 - License: **GPL-3.0-only**.
 
@@ -177,7 +177,7 @@ Expected failures return `Result<T, E>` with a typed error enum per module. A gu
 ## ANTI-PATTERNS
 
 1. **Never write an extern from memory.** Open the header.
-2. **Never use a Lugha feature without checking `lughac spec`.**
+2. **Never use a Lugha feature without checking `lughac skill`.**
 3. **Never let a guest trap crash the host.** It's an `Err`.
 4. **Never add Rapidkoi-specific code.** It belongs in `../rapidkoi`.
 

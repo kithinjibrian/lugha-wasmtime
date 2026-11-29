@@ -312,8 +312,10 @@ public extern fun wasmtime_linker_new(engine: wasm_engine_t): wasmtime_linker_t;
  * (`wasmtime_func_callback_t`, wasmtime/func.h). `data` is lughac's pin of
  * the closure; wasmtime calls `finalizer` once the linker and every store
  * using it are gone. A returned error is the caller's (wasmtime/linker.h).
- * The callback's arrays are `const wasmtime_val_t *args, size_t nargs` and
- * `wasmtime_val_t *results, size_t nresults`; a trap it returns becomes wasmtime's.
+ * The callback's views are `const wasmtime_val_t *args, size_t nargs` and
+ * `wasmtime_val_t *results, size_t nresults`, valid only during the call;
+ * wasmtime calls it on the thread calling into the guest (`direct`). A trap
+ * it returns becomes wasmtime's.
  */
 public extern fun wasmtime_linker_define_func(
     linker: wasmtime_linker_t,
@@ -322,7 +324,7 @@ public extern fun wasmtime_linker_define_func(
     name: string,
     name_len: u64,
     ty: wasm_functype_t,
-    cb: fun(data, wasmtime_caller_t, wasmtime_val_t[], Ref<wasmtime_val_t[]>): Option<wasm_trap_t>,
+    cb: direct fun(data, wasmtime_caller_t, View<wasmtime_val_t>, MutView<wasmtime_val_t>): Option<wasm_trap_t>,
     data: data,
     finalizer: release,
 ): Option<wasmtime_error_t>;

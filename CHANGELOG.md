@@ -11,6 +11,22 @@ Updated at the end of every session when something is completed and merged.
 
 ---
 
+## [0.2.0] — 2026-11-29
+
+Ported to lughac 0.18.25 (Lugha v18). No new externs; wasmtime still v49.0.3.
+
+### Changed
+- **Breaking:** `Linker.define` takes a `HostFn`, `fun(Caller, Val[]): Result<Val[], string> + Sendable`: a host closure may capture numbers, strings, arrays, channels, actors and capabilities such as `Console`, never a `Ref`. Send what a guest reports on a channel instead. A `Caller` or `Memory` can no longer leave its host call: the compiler refuses it.
+- **Breaking:** a program using the package grants it C access: `wasmtime = { …, allow = ["ffi"] }` in its `lugha.toml`.
+- `StoreError`, `CompileError`, `LinkError`, `CallError`, `MemoryError`, `Val` and `ValType` derive `Eq`.
+- Guest memory is read and written through lughac's bounds-checked views instead of `c_read`/`c_write`, after the same check against the memory's current size. The host-function callback is a `direct` callback taking views of wasmtime's argument and result arrays.
+- `examples/log.la` takes the `Console` and prints errors with `.debug()`.
+
+### Removed
+- The test that kept a `Caller`'s memory past the call (now a compile error, E0475). 63 tests.
+
+---
+
 ## [0.1.1] — 2026-10-24
 
 ### Added

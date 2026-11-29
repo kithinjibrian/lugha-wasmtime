@@ -60,7 +60,7 @@ impl Engine {
 public enum StoreError {
     /** The store, or the engine it is being made from, was closed. */
     Closed,
-}
+} with Eq
 
 /**
  * Resource limits for one store. `None` keeps wasmtime's default.
@@ -146,7 +146,7 @@ impl Store {
         if !self.live.get() {
             return Err(StoreError.Closed);
         }
-        if let Some(error) = raw.wasmtime_context_set_fuel(self.context, fuel) {
+        if let .Some(error) = raw.wasmtime_context_set_fuel(self.context, fuel) {
             panic("wasmtime: fuel isn't enabled on this engine: {message.error_text(error)}");
         }
         Ok(())
@@ -165,7 +165,7 @@ impl Store {
             return Err(StoreError.Closed);
         }
         let mut fuel: u64 = 0;
-        if let Some(error) = raw.wasmtime_context_get_fuel(self.context, out fuel) {
+        if let .Some(error) = raw.wasmtime_context_get_fuel(self.context, out fuel) {
             panic("wasmtime: fuel isn't enabled on this engine: {message.error_text(error)}");
         }
         Ok(fuel)

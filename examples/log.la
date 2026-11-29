@@ -8,31 +8,31 @@ import wasmtime { Engine, Store, Limits, Module, Linker, Caller, Val, ValType };
 /** The guest: says hello through `env.log`, then loops until its fuel runs out. */
 fun guest(): string = "(module (import \"env\" \"log\" (func $log (param i32 i32))) (memory (export \"memory\") 1) (data (i32.const 0) \"hello from the guest\") (func (export \"run\") (call $log (i32.const 0) (i32.const 20))) (func (export \"spin\") (loop $l (br $l))))";
 
-/** `env.log(ptr, len)`: prints `len` bytes of the guest's memory at `ptr`. */
-fun log(caller: Caller, args: Val[]): Result<Val[], string> {
+/** `env.log(ptr, len)`: prints `len` bytes of the guest's memory at `ptr` to `console`. */
+fun log(console: Console, caller: Caller, args: Val[]): Result<Val[], string> {
     let (ptr, len) = match (args[0], args[1]) {
-        (I32(p), I32(n)) => (p as u32 as u64, n as u32 as u64),
+        (.I32(p), .I32(n)) => (p.truncate<u32>() as u64, n.truncate<u32>() as u64),
         _ => {
             return Err("log takes (i32 pointer, i32 length)");
         }
     };
     let memory = match caller.memory("memory") {
-        Ok(m) => m,
-        Err(e) => {
-            return Err("log: the guest has no memory: {e}");
+        .Ok(m) => m,
+        .Err(e) => {
+            return Err("log: the guest has no memory: {e.debug()}");
         }
     };
     // The guest chose `ptr` and `len`; `read` refuses anything past its memory.
     match memory.read(ptr, len) {
-        Ok(bytes) => {
-            println("guest says: {string_from_utf8(bytes).unwrap_or("<not UTF-8>")}");
+        .Ok(bytes) => {
+            console.println("guest says: {string_from_utf8(bytes).unwrap_or("<not UTF-8>")}");
             Ok([])
         }
-        Err(e) => Err("log: {e}"),
+        .Err(e) => Err("log: {e.debug()}"),
     }
 }
 
-fun main() {
+fun main(console: Console) {
     let engine = Engine.new();
     let store = Store.new(engine).unwrap();
     store.set_fuel(1000000).unwrap();
@@ -43,27 +43,34 @@ fun main() {
     }).unwrap();
 
     let linker = Linker.new(engine).unwrap();
-    linker.define("env", "log", [ValType.I32, ValType.I32], [], log).unwrap();
+    // A host function is `Sendable`: it may capture the console, never a `Ref`.
+    linker.define(
+        "env",
+        "log",
+        [ValType.I32, ValType.I32],
+        [],
+        fun(caller: Caller, args: Val[]): Result<Val[], string> = log(console, caller, args),
+    ).unwrap();
 
     match Module.from_text(engine, guest()) {
-        Ok(module) => {
+        .Ok(module) => {
             match linker.instantiate(store, module) {
-                Ok(instance) => {
+                .Ok(instance) => {
                     match instance.call("run", []) {
-                        Ok(_) => println("run: ok, fuel left {store.fuel().unwrap()}"),
-                        Err(e) => println("run failed: {e}"),
+                        .Ok(_) => console.println("run: ok, fuel left {store.fuel().unwrap()}"),
+                        .Err(e) => console.println("run failed: {e.debug()}"),
                     }
                     match instance.call("spin", []) {
-                        Err(OutOfFuel) => println("spin: stopped, out of fuel"),
-                        Err(e) => println("spin failed: {e}"),
-                        Ok(_) => println("spin: returned, which it never should"),
+                        .Err(.OutOfFuel) => console.println("spin: stopped, out of fuel"),
+                        .Err(e) => console.println("spin failed: {e.debug()}"),
+                        .Ok(_) => console.println("spin: returned, which it never should"),
                     }
                 }
-                Err(e) => println("instantiate failed: {e}"),
+                .Err(e) => console.println("instantiate failed: {e.debug()}"),
             }
             module.close();
         }
-        Err(e) => println("compile failed: {e}"),
+        .Err(e) => console.println("compile failed: {e.debug()}"),
     }
 
     linker.close();

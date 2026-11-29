@@ -19,7 +19,7 @@ Engines and stores with fuel and store limits; modules from bytes or WebAssembly
 
 ## Requirements
 
-- `lughac` from [lugha](https://github.com/kithinjibrian/lugha) with milestones 99 (a package's `lib.la`), 102–106 (`out`/`ptr`/`mut` parameters, arrays and unions across the C boundary, `CPtr` with `c_read`/`c_write`, nullable struct fields), 107 (the unit type) and 109 (constants).
+- `lughac` 0.18.25 or newer from [lugha](https://github.com/kithinjibrian/lugha) (Lugha v18).
 - wasmtime's C API **v49.0.3** (the version in `docs/WASMTIME_VERSION`), installed in `/usr/local`:
 
 ```sh
@@ -37,26 +37,28 @@ List it in your program's `lugha.toml`:
 
 ```toml
 [packages]
-wasmtime = { git = "https://github.com/kithinjibrian/lugha-wasmtime", version = "0.1" }
+wasmtime = { git = "https://github.com/kithinjibrian/lugha-wasmtime", version = "0.2", allow = ["ffi"] }
 ```
 
-The package's own `lugha.toml` links `libwasmtime`, so your program needs no `[link]` table.
+The package's own `lugha.toml` links `libwasmtime`, so your program needs no `[link]` table. `allow = ["ffi"]` lets it call wasmtime's C code; lughac refuses to build it without.
+
+A host function is a `HostFn`, which is `Sendable`: it may capture the `Console`, a channel's `Sender` or an actor, never a `Ref`. To get something out of a host call, send it.
 
 Inside this repository:
 
 ```sh
 lughac run examples/log.la    # a guest logging through a host log(ptr, len), under fuel and a memory cap
-lughac test test/             # 64 tests, inline WebAssembly text, no other toolchain
+lughac test test/             # 63 tests, inline WebAssembly text, no other toolchain
 ```
 
-## What's covered (0.1.1)
+## What's covered (0.2.0)
 
 | Module | Items |
 | --- | --- |
 | `wasmtime` | the entry (`src/lib.la`): everything below re-exported, so `import wasmtime { Engine, Store, wat_to_wasm, … };` is all a program needs; `wasmtime.raw` is not re-exported |
 | `wasmtime.engine` | `Engine` (`new` with fuel on, `close`); `Store` (`new`, `set_fuel`, `fuel`, `limit`, `close`; a new store has no fuel); `Limits` (`memory_bytes`, `table_elements`, `instances`, `tables`, `memories`; `Limits.none()`); `StoreError` |
 | `wasmtime.module` | `Module` (`new` from bytes, `from_text` via `wasmtime_wat2wasm`, `close`); `wat_to_wasm(text)`, WebAssembly text to bytes without compiling, no engine needed (0.1.1); `CompileError` (`Closed`, `Text`, `Wasm`) |
-| `wasmtime.linker` | `Linker` (`new`, `define` a host function as a closure over i32/i64, `instantiate`, `close`); `Caller` (`memory`, valid during the host call); `LinkError` (`Closed`, `Define`, `Instantiate`, `Trap`, `OutOfFuel`) |
+| `wasmtime.linker` | `Linker` (`new`, `define` a host function, a `Sendable` closure over i32/i64 (`HostFn`), `instantiate`, `close`); `Caller` (`memory`, valid during the host call); `LinkError` (`Closed`, `Define`, `Instantiate`, `Trap`, `OutOfFuel`) |
 | `wasmtime.instance` | `Instance` (`call` an export with `Val[]`, `memory`); `Val` (`I32`, `I64`); `ValType`; `CallError` (`Closed`, `MissingExport`, `NotAFunction`, `Arguments`, `UnsupportedType`, `Trap`, `OutOfFuel`) |
 | `wasmtime.memory` | `Memory` (`size` in bytes, `read`, `write`: each checked against the size read on that call); `MemoryError` (`Closed`, `MissingExport`, `NotAMemory`, `OutOfBounds`) |
 | `wasmtime.raw` | 41 externs, 27 types (11 handles, 14 structs, 2 unions) and 7 constants of wasmtime's C API v49.0.3, exactly as the headers declare them (names a keyword in Lugha get a trailing `_`) |
