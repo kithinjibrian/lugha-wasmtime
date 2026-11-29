@@ -70,7 +70,7 @@ fun a_memory_limit_stops_a_larger_memory() {
     assert_eq(store.limit(Limits { memory_bytes: Some(65536), ..Limits.none() }), Ok(()));
     instantiate(engine, store, "(module (memory 1))").unwrap();
     match instantiate(engine, store, "(module (memory 2))") {
-        Err(Instantiate(msg)) => assert(msg.contains("memory")),
+        .Err(.Instantiate(msg)) => assert(msg.contains("memory")),
         _ => assert(false),
     }
     store.close();
@@ -84,7 +84,7 @@ fun an_instance_limit_stops_the_next_instance() {
     store.limit(Limits { instances: Some(1), ..Limits.none() }).unwrap();
     instantiate(engine, store, "(module)").unwrap();
     match instantiate(engine, store, "(module)") {
-        Err(Instantiate(msg)) => assert(msg.contains("instance")),
+        .Err(.Instantiate(msg)) => assert(msg.contains("instance")),
         _ => assert(false),
     }
     store.close();
@@ -119,7 +119,7 @@ fun a_closed_engine_makes_no_store() {
     let engine = Engine.new();
     engine.close();
     match Store.new(engine) {
-        Err(Closed) => {}
+        .Err(.Closed) => {}
         _ => assert(false),
     }
 }

@@ -18,7 +18,7 @@ public enum ValType {
     I32,
     /** A 64-bit integer. */
     I64,
-}
+} with Eq
 
 /** A value crossing between host and guest. */
 public enum Val {
@@ -26,7 +26,7 @@ public enum Val {
     I32(i32),
     /** A 64-bit integer. */
     I64(i64),
-}
+} with Eq
 
 /** Why a call failed. */
 public enum CallError {
@@ -44,18 +44,18 @@ public enum CallError {
     Trap(string),
     /** The store ran out of fuel. */
     OutOfFuel,
-}
+} with Eq
 
 /** The `wasm_valkind_t` of a value type. */
 fun valtype_kind(t: ValType): u8 = match t {
-    I32 => raw.WASM_I32,
-    I64 => raw.WASM_I64,
+    .I32 => raw.WASM_I32,
+    .I64 => raw.WASM_I64,
 };
 
 /** The type of a value. */
 fun val_type(v: Val): ValType = match v {
-    I32(_) => ValType.I32,
-    I64(_) => ValType.I64,
+    .I32(_) => ValType.I32,
+    .I64(_) => ValType.I64,
 };
 
 /** The name WebAssembly text uses for a `wasmtime_valkind_t`. */
@@ -70,11 +70,11 @@ fun kind_name(kind: u8): string = match kind {
 
 /** The C form of a value. */
 fun val_to_raw(v: Val): raw.wasmtime_val_t = match v {
-    I32(n) => raw.wasmtime_val_t {
+    .I32(n) => raw.wasmtime_val_t {
         kind: raw.WASMTIME_I32,
         of_: raw.wasmtime_valunion_t { i32_: n },
     },
-    I64(n) => raw.wasmtime_val_t {
+    .I64(n) => raw.wasmtime_val_t {
         kind: raw.WASMTIME_I64,
         of_: raw.wasmtime_valunion_t { i64_: n },
     },
@@ -96,17 +96,11 @@ fun zero_val(): raw.wasmtime_val_t = val_to_raw(Val.I64(0));
 
 /**
  * The `size` of the `const wasm_valtype_vec_t *` at `vec`: its first field,
- * a `size_t`, read as 8 little-endian bytes. Reads a number only; no pointer is made.
+ * a `size_t`. Reads a number only; no pointer is made.
  */
 fun vec_size(vec: CPtr): i64 {
-    let bytes = c_read(vec, 0, 8);
-    let mut size: u64 = 0;
-    let mut i = 7;
-    while i >= 0 {
-        size = size << 8 | bytes[i] as u64;
-        i = i - 1;
-    }
-    size as i64
+    // A count wasmtime made; it can't come near i64's range, so saturating loses nothing.
+    vec.view(1, fun(v: View<u64>): u64 = v[0]).saturate<i64>()
 }
 
 /** An instance of a module in a store: its functions and memories, by export name. */
@@ -140,7 +134,7 @@ impl Instance {
             context,
             ptr self.instance,
             name,
-            name.len as u64,
+            name.len.saturate<u64>(),
             out item,
         ) {
             return Err(CallError.MissingExport(name));
@@ -166,13 +160,13 @@ impl Instance {
             context,
             ptr func,
             args.map(val_to_raw),
-            args.len as u64,
+            args.len.saturate<u64>(),
             mut results,
-            count as u64,
+            count.saturate<u64>(),
             out trap,
         );
         self.store.leave();
-        if let Some(e) = error {
+        if let .Some(e) = error {
             // A host function's trap comes back as an error too, but with a wasm
             // backtrace; bad arguments are refused before any guest code runs.
             if message.error_while_running(e) {
@@ -180,17 +174,17 @@ impl Instance {
             }
             return Err(CallError.Arguments(message.error_text(e)));
         }
-        if let Some(t) = trap {
+        if let .Some(t) = trap {
             return match message.trap_stop(t) {
-                OutOfFuel => Err(CallError.OutOfFuel),
-                Trap(text) => Err(CallError.Trap(text)),
+                .OutOfFuel => Err(CallError.OutOfFuel),
+                .Trap(text) => Err(CallError.Trap(text)),
             };
         }
         let mut values: Val[] = [];
         for r of results {
             match val_from_raw(r) {
-                Some(v) => values.push(v),
-                None => {
+                .Some(v) => values.push(v),
+                .None => {
                     return Err(
                         CallError.UnsupportedType(
                             "{name} returned {kind_name(r.kind)} as result {values.len}; only i32 and i64 are supported",
@@ -220,7 +214,7 @@ impl Instance {
             self.store.context,
             ptr self.instance,
             name,
-            name.len as u64,
+            name.len.saturate<u64>(),
             out item,
         ) {
             return Err(MemoryError.MissingExport(name));

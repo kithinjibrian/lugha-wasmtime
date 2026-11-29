@@ -17,19 +17,16 @@ enum Stop {
 /** Copies a byte vector's text and frees the vector. */
 fun take_text(vec: raw.wasm_byte_vec_t): string {
     let mut v = vec;
-    let mut bytes: u8[] = [];
-    // An empty vector's data may be NULL, which `c_read` refuses.
-    if v.size > 0 {
-        bytes = c_read(v.data, 0, v.size);
-    }
+    // An empty vector's data may be NULL; a view of 0 bytes at NULL is empty.
+    let mut bytes = v.data.view(v.size, fun(b: View<u8>): u8[] = b.to_array());
     raw.wasm_byte_vec_delete(mut v);
     // wasm_message_t counts its terminating NUL in `size` (wasm.h: "null terminated").
     if bytes.len > 0 && bytes[bytes.len - 1] == 0 {
         bytes.pop();
     }
     match string_from_utf8(bytes) {
-        Ok(text) => text,
-        Err(_) => "<wasmtime gave a message that isn't UTF-8>",
+        .Ok(text) => text,
+        .Err(_) => "<wasmtime gave a message that isn't UTF-8>",
     }
 }
 

@@ -31,6 +31,18 @@ Rules:
 
 ## RESOLVED
 
+### DECISION-008 — Porting to lughac 0.18 (Lugha v18)
+
+**Status:** resolved
+**Raised:** 2026-11-29 — Session 13
+**Resolved:** 2026-11-29 — Session 13, the owner's choices
+
+**Question:** lughac 0.18.25 refuses the 0.1.1 sources. What does the port change?
+
+**Outcome:** Forced by the language, no alternative: variant patterns take a leading dot; lossy `as` became `saturate`/`truncate` (lengths, which are never negative; i32 pointers reinterpreted as u32); the public error enums, `Val` and `ValType` derive `with Eq`; `c_read`/`c_write` became `CPtr.view` with `View<u8>`/`MutView<u8>`, still after the same bounds check; the host-function callback is `direct` and takes `View`/`MutView` of `wasmtime_val_t` (wasmtime calls it on the thread calling into the guest). The owner's choices: (1) `Linker.define` takes `HostFn`, `fun(Caller, Val[]): Result<Val[], string> + Sendable`, since a `direct` callback may only capture `Sendable` values (E0475); a host closure reports through a channel or actor, not a `Ref`. (2) The test `a_callers_memory_is_closed_after_the_call` is deleted: `Caller` and `Memory` hold a `Ref`, so they aren't `Sendable` and can't leave a host call at all; the compiler now proves what the test checked. The runtime `live` check stays as defence in depth. (3) Released as 0.2.0 (breaking API), pushed only on the owner's go.
+
+**Consequences:** a program using the package needs `allow = ["ffi"]` on it in its `lugha.toml`. `lughac spec` is gone; the reference is `lughac skill` and `../lugha/docs/specs/Language v18 Specification.md`. Reported to lughac: E0475's text for a capture in a field reads "its capture `kept`).live".
+
 ### DECISION-007 — Where `raw` can't spell the header exactly
 
 **Status:** resolved

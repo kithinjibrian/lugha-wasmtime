@@ -85,12 +85,20 @@ Read this at the start of every session before writing any code.
 
 **Rules out:** Other renames; `u64` for any pointer Lugha passes or reads.
 
+### 9. Host functions are `Sendable` (DECISION-008)
+
+**Decision:** Since 0.2.0 (lughac 0.18), `Linker.define` takes `HostFn`: `fun(Caller, Val[]): Result<Val[], string> + Sendable`. Host closures capture only sendable values; results go out through channels or actors.
+
+**Why:** lughac's `direct` C callbacks may capture only `Sendable` values (E0475). It also makes a `Caller` or `Memory` escaping its host call a compile error.
+
+**Rules out:** host closures capturing a `Ref`; tests that keep a `Caller`/`Memory` past its call.
+
 ---
 
 ## CURRENT PROJECT STATE
 
 ### Fully Working
-- Context system (session 1); the core runtime (PRP-001, 0.1.0); `wat_to_wasm` (PRP-002, 0.1.1).
+- Context system (session 1); the core runtime (PRP-001, 0.1.0); `wat_to_wasm` (PRP-002, 0.1.1); ported to lughac 0.18.25, Lugha v18 (0.2.0).
 
 ### Merged
 - PRP-001 (core runtime), built session 5, merged to `main` session 6: 56 tests pass, `examples/log.la` builds and runs.

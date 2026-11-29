@@ -112,7 +112,7 @@ fun a_grown_memory_is_checked_against_its_new_size() {
 fun a_missing_memory_is_an_error() {
     let (engine, store, instance, memory) = start();
     match instance.memory("nope") {
-        Err(MissingExport(name)) => assert_eq(name, "nope"),
+        .Err(.MissingExport(name)) => assert_eq(name, "nope"),
         _ => assert(false),
     }
     stop(engine, store);
@@ -122,7 +122,7 @@ fun a_missing_memory_is_an_error() {
 fun an_export_that_isnt_a_memory_is_an_error() {
     let (engine, store, instance, memory) = start();
     match instance.memory("f") {
-        Err(NotAMemory(name)) => assert_eq(name, "f"),
+        .Err(.NotAMemory(name)) => assert_eq(name, "f"),
         _ => assert(false),
     }
     stop(engine, store);
@@ -136,7 +136,7 @@ fun a_closed_store_closes_its_memories() {
     assert_eq(memory.read(0, 1), Err(MemoryError.Closed));
     assert_eq(memory.write(0, [1 as u8]), Err(MemoryError.Closed));
     match instance.memory("memory") {
-        Err(Closed) => {}
+        .Err(.Closed) => {}
         _ => assert(false),
     }
     engine.close();
