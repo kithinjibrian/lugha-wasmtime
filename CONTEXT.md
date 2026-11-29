@@ -448,12 +448,44 @@ lugha.toml README.md CHANGELOG.md MEMORY.md — 0.1.1
 
 ---
 
-## SESSION 13 — 2026-11-29 — Port to lughac 0.18 — open
+## SESSION 13 — 2026-11-29 — Port to lughac 0.18 — closed
 
-Branch: main
+Branch: main, port-lughac-0.18 (merged)
+
+### WHAT WAS DONE
+
+The owner asked to port to the newest Lugha (v18, lughac 0.18.25), which refused every file. Fixed: leading-dot variant patterns (E0212/E0468); lossy `as` to `saturate`/`truncate` (E0469); `with Eq` on the public enums, `Val`, `ValType` (E0422); `c_read`/`c_write` to `CPtr.view` with `View<u8>`/`MutView<u8>`, after the same bounds check; the host callback in `raw` is `direct fun(data, wasmtime_caller_t, View<wasmtime_val_t>, MutView<wasmtime_val_t>)` (E0435/E0484); `Linker.define` takes the new public `HostFn` (`… + Sendable`, E0475). Example takes `Console`, prints errors with `.debug()`. Released **0.2.0**: version, README (needs `allow = ["ffi"]`), CHANGELOG, merge `06e00fa`, lightweight tag `v0.2.0`. CLAUDE.md's `lughac spec` (gone) is now `lughac skill`.
+
+### FILES CREATED OR MODIFIED
+
+```
+src/*.la                       — the port; HostFn in linker, re-exported
+test/*.la examples/log.la      — the port; linker tests report through channels
+DECISIONS.md MEMORY.md         — DECISION-008, memory 9
+CLAUDE.md                      — lughac 0.18.25, `lughac skill`
+lugha.toml README.md CHANGELOG.md — 0.2.0
+```
+
+### TESTS WRITTEN
+
+- None new. `a_callers_memory_is_closed_after_the_call` deleted (owner's choice): a `Caller`/`Memory` can't leave a host call any more, by E0475. 63/63 pass (exit 0); `fmt --check` clean; `examples/log.la` builds and runs.
+
+### DECISIONS MADE
+
+- DECISION-008 (resolved): `HostFn` is `Sendable`; the dead test deleted; 0.2.0.
+
+### PENDING DECISIONS OPENED
+
+- None.
+
+### STILL OPEN AT CLOSE
+
+- `main` and `v0.2.0` (and `v0.1.1` if still unpushed) are pushed only once the owner says so.
+- Report to lughac: E0475's text "its capture `kept`).live" (stray paren). Earlier gaps still unreported: keyword field names, absent callbacks.
+- `src/raw.la` at 398 lines.
 
 ---
 
 ## NEXT SESSION START POINT
 
-Open a session first. 0.1.1 (`v0.1.1`, `279f41f`) adds `wat_to_wasm` for Rapidkoi. If `git status -sb` shows `main` ahead of `origin` or `git ls-remote origin refs/tags/v0.1.1` is empty, ask the owner to push. Releases: bump `lugha.toml`, README "What's covered", CHANGELOG; commit `lugha-wasmtime X.Y.Z: …`; lightweight tag `vX.Y.Z`; push after the owner's go and a real-exit-status test run. Split `src/raw.la` (396 lines) before any new extern, with approval.
+Open a session first. 0.2.0 (`v0.2.0`, `06e00fa`) is the port to lughac 0.18.25 / Lugha v18; host functions are `HostFn` (`Sendable`). If `git status -sb` shows `main` ahead of `origin` or `git ls-remote origin refs/tags/v0.2.0` is empty, ask the owner to push. Rapidkoi will need `allow = ["ffi"]` and channel-based host closures to take 0.2. Releases: bump `lugha.toml`, README "What's covered", CHANGELOG; commit; lightweight tag `vX.Y.Z`; push after the owner's go and a real-exit-status test run. Split `src/raw.la` (398 lines) before any new extern, with approval.
