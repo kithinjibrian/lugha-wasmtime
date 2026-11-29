@@ -448,6 +448,12 @@ lugha.toml README.md CHANGELOG.md MEMORY.md — 0.1.1
 
 ---
 
+## SESSION 13 — 2026-11-29 — Port to lughac 0.18 — open
+
+Branch: main
+
+---
+
 ## NEXT SESSION START POINT
 
 Open a session first. 0.1.1 (`v0.1.1`, `279f41f`) adds `wat_to_wasm` for Rapidkoi. If `git status -sb` shows `main` ahead of `origin` or `git ls-remote origin refs/tags/v0.1.1` is empty, ask the owner to push. Releases: bump `lugha.toml`, README "What's covered", CHANGELOG; commit `lugha-wasmtime X.Y.Z: …`; lightweight tag `vX.Y.Z`; push after the owner's go and a real-exit-status test run. Split `src/raw.la` (396 lines) before any new extern, with approval.
