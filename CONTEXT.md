@@ -521,6 +521,40 @@ DECISIONS.md                     — DECISION-009 (deferred)
 
 ---
 
+## SESSION 15 — 2026-12-02 — `vec_size` at C's width — closed
+
+Branch: fix-32-bit (not merged; needs a lughac with milestone 302)
+
+### WHAT WAS DONE
+
+lughac's milestone 302 (PRP-318) lets a view hold `c_size`, and fixes a callback's view count on 32-bit targets (it was read as 64 bits). `vec_size` now views `c_size`. On the 32-bit phone, built with `LUGHA_LIBS_ARMV7_LINUX_ANDROIDEABI` and no `LUGHA_CC`: the spike's probe (compile 49 ms, sum of 10M in 2887 ms, memory cap, fuel) and `examples/log.la` (a guest calling the host's `log`) run.
+
+### FILES CREATED OR MODIFIED
+
+```
+src/instance.la                  — vec_size reads View<c_size>
+DECISIONS.md                     — DECISION-009 resolved
+```
+
+### TESTS WRITTEN
+
+- None new. 63/63 pass with lughac 0.18.26 built from lugha's PRP-318 branch.
+
+### DECISIONS MADE
+
+- DECISION-009 resolved.
+
+### PENDING DECISIONS OPENED
+
+- None.
+
+### STILL OPEN AT CLOSE
+
+- Release 0.2.1 once a lughac with milestone 302 is released: the README's minimum lughac, `lugha.toml`, CHANGELOG, tag (owner's go).
+- `src/raw.la` at 400 lines: split before any new extern, with approval.
+
+---
+
 ## NEXT SESSION START POINT
 
-Open a session first. Branch `fix-32-bit` holds the 32-bit fix (C's `size_t` and pointers at C's width), unmerged: it waits on lughac letting a view hold `c_size` (DECISION-009) for `instance.vec_size`. Once lughac has it, finish `vec_size`, run the tests, release 0.2.1 (bump `lugha.toml`, README, CHANGELOG, tag after the owner's go). Split `src/raw.la` (400 lines) before any new extern, with approval.
+Open a session first. Branch `fix-32-bit` holds the whole 32-bit fix, tested on a phone, unmerged: it needs a lughac with milestone 302. Once one is released, merge, release 0.2.1 (bump `lugha.toml`, README, CHANGELOG, tag after the owner's go). Split `src/raw.la` (400 lines) before any new extern, with approval.
