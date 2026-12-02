@@ -486,6 +486,12 @@ lugha.toml README.md CHANGELOG.md — 0.2.0
 
 ---
 
+## SESSION 14 — 2026-12-02 — C's sizes and pointers on 32-bit targets — open
+
+Branch: fix-32-bit
+
+---
+
 ## NEXT SESSION START POINT
 
 Open a session first. 0.2.0 (`v0.2.0`, `06e00fa`) is the port to lughac 0.18.25 / Lugha v18; host functions are `HostFn` (`Sendable`). If `git status -sb` shows `main` ahead of `origin` or `git ls-remote origin refs/tags/v0.2.0` is empty, ask the owner to push. Rapidkoi will need `allow = ["ffi"]` and channel-based host closures to take 0.2. Releases: bump `lugha.toml`, README "What's covered", CHANGELOG; commit; lightweight tag `vX.Y.Z`; push after the owner's go and a real-exit-status test run. Split `src/raw.la` (398 lines) before any new extern, with approval.
