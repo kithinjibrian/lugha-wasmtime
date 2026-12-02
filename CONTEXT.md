@@ -555,12 +555,39 @@ DECISIONS.md                     — DECISION-009 resolved
 
 ---
 
-## SESSION 16 — 2026-12-02 — release 0.2.1 — open
+## SESSION 16 — 2026-12-02 — release 0.2.1 — closed
 
-Branch: fix-32-bit, then main
+Branch: fix-32-bit, merged into main
+
+### WHAT WAS DONE
+
+lughac 0.18.27 released (views of `c_size`, a callback's view count at `size_t`'s width, `LUGHA_LIBS_<TARGET>`). With it: fmt, the full suite (63/63, exit 0) and `examples/log.la` pass; `fix-32-bit` merged; 0.2.1 released (lughac 0.18.27 the minimum).
+
+### FILES CREATED OR MODIFIED
+
+```
+lugha.toml README.md CLAUDE.md MEMORY.md CHANGELOG.md — 0.2.1, lughac 0.18.27
+```
+
+### TESTS WRITTEN
+
+- None new.
+
+### DECISIONS MADE
+
+- None.
+
+### PENDING DECISIONS OPENED
+
+- None.
+
+### STILL OPEN AT CLOSE
+
+- Tag `v0.2.1` and push `main` with it (the owner's go).
+- `src/raw.la` at 400 lines: split before any new extern, with approval.
 
 ---
 
 ## NEXT SESSION START POINT
 
-Open a session first. Branch `fix-32-bit` holds the whole 32-bit fix, tested on a phone, unmerged: it needs a lughac with milestone 302. Once one is released, merge, release 0.2.1 (bump `lugha.toml`, README, CHANGELOG, tag after the owner's go). Split `src/raw.la` (400 lines) before any new extern, with approval.
+Open a session first. 0.2.1 is released on `main` (right on 32-bit targets, lughac 0.18.27); tag `v0.2.1` and push if not done. Split `src/raw.la` (400 lines) before any new extern, with approval.
