@@ -555,6 +555,12 @@ DECISIONS.md                     — DECISION-009 resolved
 
 ---
 
+## SESSION 16 — 2026-12-02 — release 0.2.1 — open
+
+Branch: fix-32-bit, then main
+
+---
+
 ## NEXT SESSION START POINT
 
 Open a session first. Branch `fix-32-bit` holds the whole 32-bit fix, tested on a phone, unmerged: it needs a lughac with milestone 302. Once one is released, merge, release 0.2.1 (bump `lugha.toml`, README, CHANGELOG, tag after the owner's go). Split `src/raw.la` (400 lines) before any new extern, with approval.
