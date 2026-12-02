@@ -19,7 +19,7 @@ Engines and stores with fuel and store limits; modules from bytes or WebAssembly
 
 ## Requirements
 
-- `lughac` 0.18.25 or newer from [lugha](https://github.com/kithinjibrian/lugha) (Lugha v18).
+- `lughac` 0.18.27 or newer from [lugha](https://github.com/kithinjibrian/lugha) (Lugha v18).
 - wasmtime's C API **v49.0.3** (the version in `docs/WASMTIME_VERSION`), installed in `/usr/local`:
 
 ```sh
@@ -51,7 +51,7 @@ lughac run examples/log.la    # a guest logging through a host log(ptr, len), un
 lughac test test/             # 63 tests, inline WebAssembly text, no other toolchain
 ```
 
-## What's covered (0.2.0)
+## What's covered (0.2.1)
 
 | Module | Items |
 | --- | --- |

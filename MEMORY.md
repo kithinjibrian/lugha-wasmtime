@@ -98,7 +98,7 @@ Read this at the start of every session before writing any code.
 ## CURRENT PROJECT STATE
 
 ### Fully Working
-- Context system (session 1); the core runtime (PRP-001, 0.1.0); `wat_to_wasm` (PRP-002, 0.1.1); ported to lughac 0.18.25, Lugha v18 (0.2.0).
+- Context system (session 1); the core runtime (PRP-001, 0.1.0); `wat_to_wasm` (PRP-002, 0.1.1); ported to lughac 0.18.25, Lugha v18 (0.2.0); right on 32-bit targets, tested on a 32-bit Android phone (0.2.1, lughac 0.18.27).
 
 ### Merged
 - PRP-001 (core runtime), built session 5, merged to `main` session 6: 56 tests pass, `examples/log.la` builds and runs.

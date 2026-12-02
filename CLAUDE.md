@@ -134,7 +134,7 @@ A task is done only when `fmt --check` is clean, `lughac test test/` passes and 
 
 ## STACK
 
-- **Lugha v18** via `lughac` 0.18.25. Use only what `lughac skill` and `../lugha/docs/specs/Language v18 Specification.md` document.
+- **Lugha v18** via `lughac` 0.18.27. Use only what `lughac skill` and `../lugha/docs/specs/Language v18 Specification.md` document.
 - **wasmtime C API v49.0.3**, pinned in `docs/WASMTIME_VERSION`, installed by the user in `/usr/local`, linked with `[link] libs = ["wasmtime"]` (MEMORY.md decision 3).
 - License: **GPL-3.0-only**.
 

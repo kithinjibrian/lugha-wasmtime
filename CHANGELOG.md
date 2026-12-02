@@ -11,6 +11,15 @@ Updated at the end of every session when something is completed and merged.
 
 ---
 
+## [0.2.1] — 2026-12-02
+
+Works on 32-bit targets. Needs lughac 0.18.27. wasmtime still v49.0.3.
+
+### Fixed
+- On 32-bit targets (32-bit ARM, 32-bit Android) calls into wasmtime panicked with "view length too large": C's `size_t` and pointers were declared as 64-bit numbers. They are now C's own types, at C's width on each target. Tested on a 32-bit Android phone: compiling, calling, host functions, fuel and the memory cap.
+
+---
+
 ## [0.2.0] — 2026-11-29
 
 Ported to lughac 0.18.25 (Lugha v18). No new externs; wasmtime still v49.0.3.
