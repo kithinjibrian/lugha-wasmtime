@@ -31,6 +31,21 @@ Rules:
 
 ## RESOLVED
 
+### DECISION-009 — 32-bit targets: a `size_t` read through a view (lughac)
+
+**Status:** resolved
+**Resolved:** 2026-12-02 — Session 15
+**Raised:** 2026-12-02 — Session 14
+**Revisit when:** lughac lets a view hold C's integer types (`View<c_size>`).
+
+**Question:** How does `instance.vec_size` read a `const wasm_valtype_vec_t *`'s `size_t` at C's width on 32-bit targets?
+
+**Notes:** Running on a 32-bit Android phone (Rapidkoi's spike) showed `raw` declared `size_t` and `void *` as `u64`, wrong where both are 4 bytes. Fields and parameters are now `c_size` and `c_uintptr` (lughac milestone 298). `vec_size` still views the vector's first field as `u64`: a view of the vector itself is E0409 (it holds a pointer), and `View<c_size>` is E0488. The owner chose to fix it in lughac rather than declare a one-field struct the headers don't have. Until then the package is right on 64-bit targets only.
+
+**Resolution:** lughac milestone 302 (PRP-318) lets a view hold `c_size`: `vec_size` reads `View<c_size>`. The same milestone fixed a callback's view count on 32-bit targets, which host functions need. On the phone (built with `LUGHA_LIBS_ARMV7_LINUX_ANDROIDEABI`, no `LUGHA_CC`), the probe and `examples/log.la`, a guest calling a host function, run. Needs a lughac with milestone 302.
+
+---
+
 ### DECISION-008 — Porting to lughac 0.18 (Lugha v18)
 
 **Status:** resolved

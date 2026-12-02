@@ -4,9 +4,11 @@
  *
  * Where Lugha can't spell a header's name (DECISION-007): a C name that is a
  * Lugha keyword gets a trailing `_` (`of_`, `i32_`), `__private…` is
- * `private…`, and private pointers inside union members are `u64` (lugha
- * decision 110). Field order and types are the headers', so C sees the same
- * bytes. Each `#define` and enum value is a `public const` of the same name.
+ * `private…`, and private pointers inside union members are `c_uintptr`
+ * (lugha decision 110). C's `size_t` is `c_size` and its pointer-sized
+ * integers `c_uintptr`, each C's own width on every target (4 bytes on
+ * 32-bit ARM), which Lugha sees as `i64` and `u64`. Field order and types
+ * are the headers', so C sees the same bytes. Each `#define` and enum value is a `public const` of the same name.
  *
  * Ownership is stated on every extern that takes or returns a pointer. The
  * safe modules beside this one free each handle exactly once.
@@ -43,32 +45,32 @@ public extern type wasmtime_caller_t;
 
 /** `wasm_byte_vec_t` (wasm.h, `WASM_DECLARE_VEC(byte, )`); also `wasm_name_t` and `wasm_message_t`. */
 public extern struct wasm_byte_vec_t {
-    size: u64,
+    size: c_size,
     data: CPtr,
 }
 
 /** `wasm_valtype_vec_t` (wasm.h, `WASM_DECLARE_VEC(valtype, *)`): `data` is `wasm_valtype_t **`. */
 public extern struct wasm_valtype_vec_t {
-    size: u64,
+    size: c_size,
     data: CPtr,
 }
 
 /** `wasm_frame_vec_t` (wasm.h, `WASM_DECLARE_VEC(frame, *)`): `data` is `wasm_frame_t **`. */
 public extern struct wasm_frame_vec_t {
-    size: u64,
+    size: c_size,
     data: CPtr,
 }
 
 /** `wasmtime_instance_t` (wasmtime/instance.h). */
 public extern struct wasmtime_instance_t {
     store_id: u64,
-    private_: u64,
+    private_: c_size,
 }
 
-/** `wasmtime_func_t` (wasmtime/extern.h): `__private` is `void *`, a `u64` here (lugha decision 110). */
+/** `wasmtime_func_t` (wasmtime/extern.h): `__private` is `void *`, a `c_uintptr` here (lugha decision 110). */
 public extern struct wasmtime_func_t {
     store_id: u64,
-    private_: u64,
+    private_: c_uintptr,
 }
 
 /** The anonymous struct leading `wasmtime_table_t`, `wasmtime_memory_t` and `wasmtime_tag_t` (wasmtime/extern.h, wasmtime/tag.h). */
@@ -103,12 +105,12 @@ public extern struct wasmtime_global_t {
     private3: u32,
 }
 
-/** `wasmtime_anyref_t`, `wasmtime_externref_t` and `wasmtime_exnref_t` (wasmtime/anyref.h, externref.h, exnref.h; one layout): `__private3` is `void *`, a `u64` here (lugha decision 110). */
+/** `wasmtime_anyref_t`, `wasmtime_externref_t` and `wasmtime_exnref_t` (wasmtime/anyref.h, externref.h, exnref.h; one layout): `__private3` is `void *`, a `c_uintptr` here (lugha decision 110). */
 public extern struct wasmtime_anyref_t {
     store_id: u64,
     private1: u32,
     private2: u32,
-    private3: u64,
+    private3: c_uintptr,
 }
 
 /** `wasmtime_v128` (wasmtime/val.h): `uint8_t[16]`, as two `u64`s. */
@@ -136,13 +138,13 @@ public extern struct wasmtime_val_t {
     of_: wasmtime_valunion_t,
 }
 
-/** `wasmtime_extern_union_t` (wasmtime/extern.h): 24 bytes. `sharedmemory` is a pointer, a `u64` here (lugha decision 110). */
+/** `wasmtime_extern_union_t` (wasmtime/extern.h): 24 bytes. `sharedmemory` is a pointer, a `c_uintptr` here (lugha decision 110). */
 public extern union wasmtime_extern_union_t {
     func: wasmtime_func_t,
     global: wasmtime_global_t,
     table: wasmtime_table_t,
     memory: wasmtime_memory_t,
-    sharedmemory: u64,
+    sharedmemory: c_uintptr,
     tag: wasmtime_tag_t,
 }
 
@@ -238,7 +240,7 @@ public extern fun wasm_frame_vec_delete(mut vec: wasm_frame_vec_t);
 public extern fun wasmtime_error_delete(error: wasmtime_error_t);
 
 /** Returns a new trap with message `msg`, owned by the caller, or by wasmtime once a host function returns it (wasmtime/trap.h). */
-public extern fun wasmtime_trap_new(msg: string, msg_len: u64): wasm_trap_t;
+public extern fun wasmtime_trap_new(msg: string, msg_len: c_size): wasm_trap_t;
 
 /** Fills `code` and returns true when the trap has a `wasmtime_trap_code_t` (`uint8_t`) (wasmtime/trap.h). */
 public extern fun wasmtime_trap_code(trap: wasm_trap_t, out code: u8): bool;
@@ -257,7 +259,7 @@ public extern fun wasm_byte_vec_delete(mut vec: wasm_byte_vec_t);
 /** Fills `ret` with the binary of WebAssembly text `wat`, freed with `wasm_byte_vec_delete`; an error is the caller's (wasmtime/wat.h). */
 public extern fun wasmtime_wat2wasm(
     wat: string,
-    wat_len: u64,
+    wat_len: c_size,
     out ret: wasm_byte_vec_t,
 ): Option<wasmtime_error_t>;
 
@@ -265,7 +267,7 @@ public extern fun wasmtime_wat2wasm(
 public extern fun wasmtime_module_new(
     engine: wasm_engine_t,
     wasm: u8[],
-    wasm_len: u64,
+    wasm_len: c_size,
     out ret: Option<wasmtime_module_t>,
 ): Option<wasmtime_error_t>;
 
@@ -280,7 +282,7 @@ public extern fun wasm_valtype_new(kind: u8): wasm_valtype_t;
 /** Fills `out_` with `size` value types from `data`, taking ownership of them (wasm.h, `WASM_DECLARE_VEC(valtype, *)`). */
 public extern fun wasm_valtype_vec_new(
     out out_: wasm_valtype_vec_t,
-    size: u64,
+    size: c_size,
     data: wasm_valtype_t[],
 );
 
@@ -320,9 +322,9 @@ public extern fun wasmtime_linker_new(engine: wasm_engine_t): wasmtime_linker_t;
 public extern fun wasmtime_linker_define_func(
     linker: wasmtime_linker_t,
     module: string,
-    module_len: u64,
+    module_len: c_size,
     name: string,
-    name_len: u64,
+    name_len: c_size,
     ty: wasm_functype_t,
     cb: direct fun(data, wasmtime_caller_t, View<wasmtime_val_t>, MutView<wasmtime_val_t>): Option<wasm_trap_t>,
     data: data,
@@ -348,7 +350,7 @@ public extern fun wasmtime_instance_export_get(
     store: wasmtime_context_t,
     ptr instance: wasmtime_instance_t,
     name: string,
-    name_len: u64,
+    name_len: c_size,
     out item: wasmtime_extern_t,
 ): bool;
 
@@ -366,9 +368,9 @@ public extern fun wasmtime_func_call(
     store: wasmtime_context_t,
     ptr func: wasmtime_func_t,
     args: wasmtime_val_t[],
-    nargs: u64,
+    nargs: c_size,
     mut results: wasmtime_val_t[],
-    nresults: u64,
+    nresults: c_size,
     out trap: Option<wasm_trap_t>,
 ): Option<wasmtime_error_t>;
 
@@ -376,7 +378,7 @@ public extern fun wasmtime_func_call(
 public extern fun wasmtime_caller_export_get(
     caller: wasmtime_caller_t,
     name: string,
-    name_len: u64,
+    name_len: c_size,
     out item: wasmtime_extern_t,
 ): bool;
 
@@ -395,4 +397,4 @@ public extern fun wasmtime_memory_data(
 public extern fun wasmtime_memory_data_size(
     store: wasmtime_context_t,
     ptr memory: wasmtime_memory_t,
-): u64;
+): c_size;

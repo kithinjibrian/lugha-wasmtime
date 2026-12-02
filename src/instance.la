@@ -99,8 +99,8 @@ fun zero_val(): raw.wasmtime_val_t = val_to_raw(Val.I64(0));
  * a `size_t`. Reads a number only; no pointer is made.
  */
 fun vec_size(vec: CPtr): i64 {
-    // A count wasmtime made; it can't come near i64's range, so saturating loses nothing.
-    vec.view(1, fun(v: View<u64>): u64 = v[0]).saturate<i64>()
+    // `c_size` reads C's `size_t` at its width on the target: 4 bytes on 32-bit ARM.
+    vec.view(1, fun(v: View<c_size>): i64 = v[0])
 }
 
 /** An instance of a module in a store: its functions and memories, by export name. */
@@ -130,13 +130,7 @@ impl Instance {
         }
         let context = self.store.context;
         let mut item = memory.empty_extern();
-        if !raw.wasmtime_instance_export_get(
-            context,
-            ptr self.instance,
-            name,
-            name.len.saturate<u64>(),
-            out item,
-        ) {
+        if !raw.wasmtime_instance_export_get(context, ptr self.instance, name, name.len, out item) {
             return Err(CallError.MissingExport(name));
         }
         let kind = item.kind;
@@ -160,9 +154,9 @@ impl Instance {
             context,
             ptr func,
             args.map(val_to_raw),
-            args.len.saturate<u64>(),
+            args.len,
             mut results,
-            count.saturate<u64>(),
+            count,
             out trap,
         );
         self.store.leave();
@@ -214,7 +208,7 @@ impl Instance {
             self.store.context,
             ptr self.instance,
             name,
-            name.len.saturate<u64>(),
+            name.len,
             out item,
         ) {
             return Err(MemoryError.MissingExport(name));
