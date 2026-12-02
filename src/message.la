@@ -18,7 +18,7 @@ enum Stop {
 fun take_text(vec: raw.wasm_byte_vec_t): string {
     let mut v = vec;
     // An empty vector's data may be NULL; a view of 0 bytes at NULL is empty.
-    let mut bytes = v.data.view(v.size, fun(b: View<u8>): u8[] = b.to_array());
+    let mut bytes = v.data.view(v.size.saturate<u64>(), fun(b: View<u8>): u8[] = b.to_array());
     raw.wasm_byte_vec_delete(mut v);
     // wasm_message_t counts its terminating NUL in `size` (wasm.h: "null terminated").
     if bytes.len > 0 && bytes[bytes.len - 1] == 0 {

@@ -36,11 +36,11 @@ public enum CompileError {
  */
 public fun wat_to_wasm(text: string): Result<u8[], CompileError> {
     let mut vec = message.empty_vec();
-    if let .Some(error) = raw.wasmtime_wat2wasm(text, text.len.saturate<u64>(), out vec) {
+    if let .Some(error) = raw.wasmtime_wat2wasm(text, text.len, out vec) {
         return Err(CompileError.Text(message.error_text(error)));
     }
     // An empty vector's data may be NULL; a view of 0 bytes at NULL is empty.
-    let bytes = vec.data.view(vec.size, fun(b: View<u8>): u8[] = b.to_array());
+    let bytes = vec.data.view(vec.size.saturate<u64>(), fun(b: View<u8>): u8[] = b.to_array());
     raw.wasm_byte_vec_delete(mut vec);
     Ok(bytes)
 }
@@ -67,12 +67,7 @@ impl Module {
             return Err(CompileError.Closed);
         }
         let mut module: Option<raw.wasmtime_module_t> = None;
-        if let .Some(error) = raw.wasmtime_module_new(
-            engine.handle,
-            bytes,
-            bytes.len.saturate<u64>(),
-            out module,
-        ) {
+        if let .Some(error) = raw.wasmtime_module_new(engine.handle, bytes, bytes.len, out module) {
             return Err(CompileError.Wasm(message.error_text(error)));
         }
         match module {

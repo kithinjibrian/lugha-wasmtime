@@ -17,6 +17,18 @@ Rules:
 
 ## DEFERRED — Acknowledged, not yet needed
 
+### DECISION-009 — 32-bit targets: a `size_t` read through a view (lughac)
+
+**Status:** deferred (waiting on lughac)
+**Raised:** 2026-12-02 — Session 14
+**Revisit when:** lughac lets a view hold C's integer types (`View<c_size>`).
+
+**Question:** How does `instance.vec_size` read a `const wasm_valtype_vec_t *`'s `size_t` at C's width on 32-bit targets?
+
+**Notes:** Running on a 32-bit Android phone (Rapidkoi's spike) showed `raw` declared `size_t` and `void *` as `u64`, wrong where both are 4 bytes. Fields and parameters are now `c_size` and `c_uintptr` (lughac milestone 298). `vec_size` still views the vector's first field as `u64`: a view of the vector itself is E0409 (it holds a pointer), and `View<c_size>` is E0488. The owner chose to fix it in lughac rather than declare a one-field struct the headers don't have. Until then the package is right on 64-bit targets only.
+
+---
+
 ### DECISION-004 — WASI
 
 **Status:** deferred

@@ -53,7 +53,7 @@ impl Caller {
             return Err(memory.MemoryError.Closed);
         }
         let mut item = memory.empty_extern();
-        if !raw.wasmtime_caller_export_get(self.caller, name, name.len.saturate<u64>(), out item) {
+        if !raw.wasmtime_caller_export_get(self.caller, name, name.len, out item) {
             return Err(memory.MemoryError.MissingExport(name));
         }
         memory.memory_from(item, name, raw.wasmtime_caller_context(self.caller), self.live)
@@ -71,7 +71,7 @@ fun valtype_vec(types: instance.ValType[]): raw.wasm_valtype_vec_t {
                 instance.valtype_kind(t),
             ),
         );
-        raw.wasm_valtype_vec_new(out vec, types.len.saturate<u64>(), valtypes);
+        raw.wasm_valtype_vec_new(out vec, types.len, valtypes);
     }
     vec
 }
@@ -177,7 +177,7 @@ impl Linker {
         // wasm_functype_new takes both vectors' contents; nothing is left to free.
         let ty = raw.wasm_functype_new(mut param_vec, mut result_vec);
         let label = "{module}.{name}";
-        let error = raw.wasmtime_linker_define_func(self.handle, module, module.len.saturate<u64>(), name, name.len.saturate<u64>(), ty, fun(
+        let error = raw.wasmtime_linker_define_func(self.handle, module, module.len, name, name.len, ty, fun(
             caller: raw.wasmtime_caller_t,
             args: View<raw.wasmtime_val_t>,
             out_results: MutView<raw.wasmtime_val_t>,
@@ -186,7 +186,7 @@ impl Linker {
                 .Some(vs) => vs,
                 .None => {
                     let text = "host function {label} got an argument that isn't i32 or i64";
-                    return Some(raw.wasmtime_trap_new(text, text.len.saturate<u64>()));
+                    return Some(raw.wasmtime_trap_new(text, text.len));
                 }
             };
             let live = Ref.new(true);
@@ -205,7 +205,7 @@ impl Linker {
                 },
             };
             // wasmtime takes ownership of a trap a host function returns.
-            Some(raw.wasmtime_trap_new(text, text.len.saturate<u64>()))
+            Some(raw.wasmtime_trap_new(text, text.len))
         });
         // define_func copies the type; ours is freed either way.
         raw.wasm_functype_delete(ty);

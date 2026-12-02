@@ -71,7 +71,7 @@ impl Memory {
         if !self.live.get() {
             return Err(MemoryError.Closed);
         }
-        Ok(raw.wasmtime_memory_data_size(self.context, ptr self.memory))
+        Ok(raw.wasmtime_memory_data_size(self.context, ptr self.memory).saturate<u64>())
     }
 
     /**

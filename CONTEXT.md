@@ -486,12 +486,41 @@ lugha.toml README.md CHANGELOG.md — 0.2.0
 
 ---
 
-## SESSION 14 — 2026-12-02 — C's sizes and pointers on 32-bit targets — open
+## SESSION 14 — 2026-12-02 — C's sizes and pointers on 32-bit targets — closed
 
-Branch: fix-32-bit
+Branch: fix-32-bit (not merged; waits on lughac)
+
+### WHAT WAS DONE
+
+Rapidkoi's spike ran a guest through this package on a 32-bit Android phone (wasmtime 49.0.3's C API cross-built with the NDK; Pulley, since Cranelift has no 32-bit ARM). It panicked: `raw` declared C's `size_t` and `void *` as `u64`, 4 bytes there. Now `c_size` (vectors' `size`, `wasmtime_instance_t.__private`, every length and count parameter, `wasmtime_memory_data_size`) and `c_uintptr` (`wasmtime_func_t.__private`, `wasmtime_anyref_t.__private3`, `sharedmemory`); callers pass `.len` straight. With `vec_size` patched by hand (not committed), the phone ran a guest: compile 94 ms, fuel stopped a loop, a memory cap refused growth.
+
+### FILES CREATED OR MODIFIED
+
+```
+src/raw.la                       — c_size, c_uintptr (400 lines: at the limit)
+src/instance.la linker.la memory.la message.la module.la — callers
+DECISIONS.md                     — DECISION-009 (deferred)
+```
+
+### TESTS WRITTEN
+
+- None new: the host is 64-bit, where nothing changes. 63/63 pass (exit 0).
+
+### DECISIONS MADE
+
+- DECISION-009 (deferred): `vec_size` waits on lughac's `View<c_size>`; the owner chose lughac over a one-field struct.
+
+### PENDING DECISIONS OPENED
+
+- None.
+
+### STILL OPEN AT CLOSE
+
+- `vec_size` (DECISION-009); then a release (0.2.1) and a 32-bit run.
+- `src/raw.la` at 400 lines: split before any new extern, with approval.
 
 ---
 
 ## NEXT SESSION START POINT
 
-Open a session first. 0.2.0 (`v0.2.0`, `06e00fa`) is the port to lughac 0.18.25 / Lugha v18; host functions are `HostFn` (`Sendable`). If `git status -sb` shows `main` ahead of `origin` or `git ls-remote origin refs/tags/v0.2.0` is empty, ask the owner to push. Rapidkoi will need `allow = ["ffi"]` and channel-based host closures to take 0.2. Releases: bump `lugha.toml`, README "What's covered", CHANGELOG; commit; lightweight tag `vX.Y.Z`; push after the owner's go and a real-exit-status test run. Split `src/raw.la` (398 lines) before any new extern, with approval.
+Open a session first. Branch `fix-32-bit` holds the 32-bit fix (C's `size_t` and pointers at C's width), unmerged: it waits on lughac letting a view hold `c_size` (DECISION-009) for `instance.vec_size`. Once lughac has it, finish `vec_size`, run the tests, release 0.2.1 (bump `lugha.toml`, README, CHANGELOG, tag after the owner's go). Split `src/raw.la` (400 lines) before any new extern, with approval.
